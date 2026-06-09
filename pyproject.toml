@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crewai-pr-reviewer"
+version = "0.1.0"
+description = "Production-ready CrewAI powered GitHub pull request reviewer"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+authors = [{ name = "Your Team" }]
+dependencies = [
+  "crewai==1.14.6",
+  "pydantic>=2.7,<3",
+  "requests>=2.32,<3",
+  "python-dotenv>=1.0,<2",
+  "tenacity>=8.2,<9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0,<9",
+  "ruff>=0.5,<1",
+]
+
+[project.scripts]
+pr-review-bot = "pr_review_bot.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
