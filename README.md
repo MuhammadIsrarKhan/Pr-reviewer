@@ -42,7 +42,11 @@ Repository Settings → Secrets and variables → Actions → New repository sec
 
 ```text
 OPENAI_API_KEY=your_openai_key
+# or
+GEMINI_API_KEY=your_gemini_key
 ```
+
+`GEMINI_API_KEY` is supported as an alternative to `OPENAI_API_KEY`.
 
 ### 3. Enable the workflow
 
@@ -66,6 +70,8 @@ The bot will post or update a single sticky comment on the PR.
 
 ## Local development
 
+Use Python 3.10–3.13 for local setup; the current `crewai` dependency is not compatible with Python 3.14.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
@@ -78,17 +84,20 @@ make dry-run
 Required local environment:
 
 ```text
-OPENAI_API_KEY
+OPENAI_API_KEY or GEMINI_API_KEY
 GITHUB_TOKEN
 GITHUB_REPOSITORY=owner/repo
 PR_NUMBER=123
 ```
 
+If you are using `GEMINI_API_KEY`, also set `CREWAI_MODEL=gemini-3.5-flash` or let the bot default to a Gemini-compatible model when no model is specified.
+
 ## Configuration
 
 | Variable | Default | Description |
 |---|---:|---|
-| `CREWAI_MODEL` | `gpt-4o-mini` | LLM model passed to CrewAI agents |
+| `CREWAI_MODEL` | `gpt-4o-mini` | LLM model passed to CrewAI agents. If `GEMINI_API_KEY` is used and no model is provided, the bot defaults to a Gemini-compatible model. |
+| `GEMINI_API_KEY` | none | Optional alternative API key; mapped to `GOOGLE_API_KEY` for Gemini provider auth |
 | `FAIL_ON_SEVERITY` | `high` | Action fails on this severity or above |
 | `MAX_PATCH_CHARS` | `120000` | Total diff budget sent to agents |
 | `MAX_FILE_PATCH_CHARS` | `12000` | Per-file diff budget |

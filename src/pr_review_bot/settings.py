@@ -27,11 +27,26 @@ class Settings:
         if not pr_number:
             raise RuntimeError("Missing PR_NUMBER")
 
+        raw_model = os.getenv("CREWAI_MODEL", "").strip()
+        if raw_model:
+            model = raw_model
+        elif os.getenv("GEMINI_API_KEY") and not os.getenv("OPENAI_API_KEY"):
+            model = "gemini-3.5-flash"
+        else:
+            model = "gpt-4o-mini"
+
+        if (
+            model
+            and "/" not in model
+            and any(model.startswith(prefix) for prefix in ("gemini-", "gemma-", "learnlm-"))
+        ):
+            model = f"gemini/{model}"
+
         return Settings(
             github_token=token,
             repository=repo,
             pr_number=int(pr_number),
-            model=os.getenv("CREWAI_MODEL", "gpt-4o-mini"),
+            model=model,
             max_patch_chars=int(os.getenv("MAX_PATCH_CHARS", "120000")),
             max_file_patch_chars=int(os.getenv("MAX_FILE_PATCH_CHARS", "12000")),
             fail_on_severity=os.getenv("FAIL_ON_SEVERITY", "high").lower(),

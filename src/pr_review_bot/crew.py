@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from crewai import Agent, Crew, Process, Task
 from pydantic import ValidationError
@@ -24,6 +25,14 @@ def _agent(role: str, goal: str, backstory: str, model: str) -> Agent:
         max_iter=2,
         respect_context_window=True,
     )
+
+
+def _extract_json_from_text(raw: str) -> str:
+    raw = raw.strip()
+    match = re.search(r"```(?:json)?\s*\n(.*?)\n```", raw, re.DOTALL)
+    if match:
+        return match.group(1).strip()
+    return raw
 
 
 def run_review(context: PRContext, settings: Settings) -> ReviewResult:
@@ -94,21 +103,21 @@ PR_CONTEXT_JSON:
         description=(
             base_instruction
             + """
-Synthesize the prior outputs into the ReviewResult schema.
+Synthesize the prior outputs into a ReviewResult JSON object.
 Rules:
 - Use severity critical/high only for issues that should block merge.
 - Use medium/low/info for improvements, missing tests, or non-blocking concerns.
 - Each finding must include category, severity, file_path, line when confidently known, title,
   description, suggestion, and confidence.
+- Use one of these categories only: bug, security, performance, maintainability, testing, docs, style, architecture, correctness.
 - Keep max 12 findings. Avoid style-only nitpicks unless they hide a bug.
 - merge_recommendation must be request_changes for critical/high findings, comment for medium/low,
   approve only when there are no material findings.
 """
         ),
-        expected_output="A valid ReviewResult object matching the Pydantic schema exactly.",
+        expected_output="A valid ReviewResult JSON object matching the Pydantic schema exactly.",
         agent=lead_reviewer,
         context=[code_task, security_task, test_task],
-        output_pydantic=ReviewResult,
     )
 
     crew = Crew(
@@ -130,7 +139,8 @@ Rules:
         return ReviewResult.model_validate(result.json_dict)
 
     raw = str(result)
+    raw_json = _extract_json_from_text(raw)
     try:
-        return ReviewResult.model_validate_json(raw)
+        return ReviewResult.model_validate_json(raw_json)
     except ValidationError as exc:
         raise RuntimeError(f"CrewAI returned an invalid ReviewResult: {exc}\nRaw output:\n{raw[:4000]}") from exc

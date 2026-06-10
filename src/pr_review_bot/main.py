@@ -30,8 +30,16 @@ def _failure_comment(error: BaseException) -> str:
     )
 
 
+def _sync_api_keys() -> None:
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    if gemini_key:
+        os.environ["GEMINI_API_KEY"] = gemini_key
+        os.environ["GOOGLE_API_KEY"] = gemini_key
+
+
 def main() -> int:
     load_dotenv()
+    _sync_api_keys()
     os.makedirs("logs", exist_ok=True)
     settings = Settings.from_env()
     client = GitHubClient(settings)

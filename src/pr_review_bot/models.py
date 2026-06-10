@@ -13,6 +13,8 @@ Category = Literal[
     "testing",
     "docs",
     "style",
+    "architecture",
+    "correctness",
 ]
 Recommendation = Literal["approve", "comment", "request_changes"]
 Risk = Literal["critical", "high", "medium", "low"]
